@@ -227,7 +227,6 @@
                 const move = () => Math.max(0, track.scrollWidth - window.innerWidth);
                 gsap.to(track, { x: () => -move(), ease: 'none', scrollTrigger: { trigger: services, start: 'top top', end: () => `+=${move() + window.innerHeight}`, pin: true, scrub: 1, invalidateOnRefresh: true, snap: panels.length > 1 ? 1 / (panels.length - 1) : 1 } });
             }
-            return () => { ScrollTrigger.getAll().forEach((trigger) => trigger.kill()); };
         });
 
         const stack = document.querySelector('.nt-stack');
