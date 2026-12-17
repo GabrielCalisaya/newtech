@@ -1039,9 +1039,7 @@ body.home-2026 { background: var(--ink); }
   .story-hero .hero-copy { padding-block: 1rem; }
   .story-hero h1 { max-width: 9ch; font-size: clamp(3.4rem, 15vw, 6rem); }
   .story-hero .nt-hero-lead { font-size: 1rem; }
-  .hero-object { width: min(68vw, 17rem); height: 15rem; align-self: center; filter: drop-shadow: .45rem .45rem 0 var(--signal); }
-  .hero-object::before { inset: 10%; }
-  .hero-object model-viewer { pointer-events: none; }
+  .hero-object { width: min(82vw, 23rem); height: min(48vh, 20rem); align-self: center; filter: drop-shadow: .6rem .6rem 0 var(--signal); }
   .scroll-cue { position: static; margin: 1rem; }
   .story-panel, .story-panel > .nt-wrap { min-height: auto; }
   #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; }
@@ -1065,6 +1063,30 @@ body.home-2026 { background: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .story-hero h1, .hero-object, .scroll-marquee-track, #equipo .nt-about img { transform: none !important; }
+}
+
+/* Targeted mobile fixes: preserve the desktop choreography and only contain the layout. */
+@media (max-width: 767px) {
+    .story-hero { min-height: 100svh; height: auto; padding-top: calc(var(--header-height) + 2rem); padding-bottom: 3rem; }
+    .story-hero .nt-hero-layout { display: flex; flex-direction: column; gap: 1.5rem; width: min(100% - 2rem, 42rem); }
+    .story-hero .hero-copy { padding-block: 1rem; }
+    .story-hero h1 { max-width: 9ch; font-size: clamp(3.2rem, 14vw, 5.4rem); }
+    .hero-object { width: min(68vw, 17rem); height: 15rem; margin-inline: auto; filter: drop-shadow(.45rem .45rem 0 var(--signal)); }
+    .hero-object model-viewer { pointer-events: none; }
+    .scroll-cue { position: static; margin: 1rem; }
+    #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; min-height: 0; }
+    #fricciones .friction-map { min-height: 0; height: auto; margin-top: 2rem; }
+    #fricciones .map-node { opacity: 1; transform: none; }
+    #arquitectura .nt-architecture { grid-template-columns: 1fr; padding-top: 1rem; }
+    #arquitectura .nt-architecture::before, #arquitectura .nt-architecture::after { display: none; }
+    #arquitectura .nt-architecture > div { min-height: 0; padding: 1.25rem 0; border-left: 0; border-bottom: 1px solid var(--line-light); opacity: 1; transform: none; }
+    #capacidades { min-height: 0; }
+    #capacidades .nt-offers { display: grid; width: auto; }
+    #capacidades .nt-offers article { width: auto; height: auto; min-height: 18rem; padding: 2rem var(--gutter); }
+    #equipo .nt-about { min-height: 0; grid-template-columns: 1fr; }
+    #equipo .nt-about img { transform: none; }
+    #contacto { min-height: 0; }
+    .method-steps li { min-height: 0; }
 }
 
 @media (max-width: 560px) {
