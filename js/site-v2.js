@@ -171,6 +171,93 @@
     const year = document.getElementById('year');
     if (year) year.textContent = String(new Date().getFullYear());
 
+    const initCinematicScroll = () => {
+        if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
+        const reduced = prefersReducedMotion.matches;
+        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+        if (reduced) return;
+
+        gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia();
+        const isEnglish = document.documentElement.lang === 'en';
+
+        const cleanMarks = () => {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach((node) => {
+                if (node.parentElement?.closest('script, style, svg')) return;
+                node.nodeValue = node.nodeValue.replace(/[↗↓→]/g, '');
+            });
+        };
+        cleanMarks();
+
+        gsap.to('.story-hero .hero-copy', {
+            yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
+            scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+        });
+        gsap.to('.hero-object', {
+            yPercent: 30, rotation: 12, scale: 1.22,
+            scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+        });
+
+        mm.add('(min-width: 768px)', () => {
+            const signals = document.querySelector('#fricciones');
+            if (signals) {
+                const nodes = gsap.utils.toArray('#fricciones .map-node');
+                const timeline = gsap.timeline({ scrollTrigger: { trigger: signals, start: 'top top', end: '+=260%', pin: true, scrub: 1, invalidateOnRefresh: true } });
+                timeline.to('#fricciones .nt-heading', { yPercent: -12, opacity: .35, duration: .7 });
+                nodes.forEach((node) => timeline.to(node, { opacity: 1, y: 0, scale: 1, duration: .65, ease: 'power3.out' }));
+            }
+
+            const architecture = document.querySelector('#arquitectura');
+            if (architecture) {
+                const stages = gsap.utils.toArray('#arquitectura .nt-architecture > div');
+                const timeline = gsap.timeline({ scrollTrigger: { trigger: architecture, start: 'top top', end: '+=240%', pin: true, scrub: 1, invalidateOnRefresh: true } });
+                timeline.to(architecture, { '--architecture-progress': '100%', duration: 1 }, 0);
+                stages.forEach((stage) => timeline.to(stage, { opacity: 1, y: 0, duration: .55 }, '<.35'));
+            }
+
+            const services = document.querySelector('#capacidades');
+            const track = services?.querySelector('.nt-offers');
+            if (services && track) {
+                const panels = gsap.utils.toArray(track.children);
+                const move = () => Math.max(0, track.scrollWidth - window.innerWidth);
+                gsap.to(track, { x: () => -move(), ease: 'none', scrollTrigger: { trigger: services, start: 'top top', end: () => `+=${move() + window.innerHeight}`, pin: true, scrub: 1, invalidateOnRefresh: true, snap: panels.length > 1 ? 1 / (panels.length - 1) : 1 } });
+            }
+            return () => { ScrollTrigger.getAll().forEach((trigger) => trigger.kill()); };
+        });
+
+        const stack = document.querySelector('.nt-stack');
+        if (stack) {
+            const track = document.createElement('div');
+            track.className = 'scroll-marquee-track';
+            const content = isEnglish ? 'SOFTWARE · AI · XR · INTEGRATIONS · ' : 'SOFTWARE · IA · XR · INTEGRACIONES · ';
+            track.innerHTML = `<span>${content.repeat(3)}</span><span>${content.repeat(3)}</span>`;
+            const marquee = document.createElement('div');
+            marquee.className = 'scroll-marquee';
+            marquee.appendChild(track);
+            stack.replaceChildren(marquee);
+            let velocity = 0;
+            lenis.on('scroll', ({ velocity: value }) => { velocity = Math.max(-12, Math.min(12, value)); });
+            gsap.to(track, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: stack, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+            gsap.ticker.add(() => { gsap.set(track, { skewX: velocity * -0.15 }); });
+        }
+
+        const photo = document.querySelector('#equipo .nt-about img');
+        if (photo) gsap.to(photo, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '#equipo', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+
+        document.querySelectorAll('.magnetic').forEach((button) => {
+            button.addEventListener('pointermove', (event) => { const rect = button.getBoundingClientRect(); gsap.to(button, { x: (event.clientX - rect.left - rect.width / 2) * .18, y: (event.clientY - rect.top - rect.height / 2) * .18, duration: .35 }); });
+            button.addEventListener('pointerleave', () => gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)' }));
+        });
+        window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
+    };
+
+    initCinematicScroll();
+
     if (!prefersReducedMotion.matches) {
         document.querySelectorAll('.map-node').forEach((node, index) => {
             node.animate(
