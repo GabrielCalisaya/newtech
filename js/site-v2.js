@@ -174,12 +174,6 @@
     const initCinematicScroll = () => {
         if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
         const reduced = prefersReducedMotion.matches;
-        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
-        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-        requestAnimationFrame(raf);
-        if (reduced) return;
-
-        gsap.registerPlugin(ScrollTrigger);
         const mm = gsap.matchMedia();
         const isEnglish = document.documentElement.lang === 'en';
 
@@ -193,6 +187,14 @@
             });
         };
         cleanMarks();
+
+        // Mobile keeps native scrolling: no Lenis, pins, scrub or hero transforms.
+        if (reduced || !window.matchMedia('(min-width: 768px)').matches) return;
+
+        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+        gsap.registerPlugin(ScrollTrigger);
 
         gsap.to('.story-hero .hero-copy', {
             yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
