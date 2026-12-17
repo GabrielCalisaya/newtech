@@ -1075,8 +1075,22 @@ body.home-2026 { background: var(--ink); }
     .hero-object model-viewer { pointer-events: none; }
     .scroll-cue { position: static; margin: 1rem; }
     #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; min-height: 0; }
-    #fricciones .friction-map { min-height: 0; height: auto; margin-top: 2rem; }
-    #fricciones .map-node { opacity: 1; transform: none; }
+    #fricciones .friction-map { display: block; position: relative; width: 100%; height: 30rem; min-height: 30rem; margin-top: 2rem; padding: 0; overflow: hidden; }
+    #fricciones .friction-map::before, #fricciones .friction-map::after { display: block; }
+    #fricciones .map-core { position: absolute; inset: 50% auto auto 50%; width: 9.5rem; min-height: 0; height: 9.5rem; padding: 1rem; border-radius: 50%; transform: translate(-50%, -50%); }
+    #fricciones .map-node { position: absolute; opacity: 1; transform: none; width: 9.8rem; padding: .8rem; }
+    #fricciones .node-queries { left: .4rem; top: 1rem; }
+    #fricciones .node-stock { right: .4rem; top: 4.5rem; }
+    #fricciones .node-tasks { left: .4rem; bottom: 4.5rem; }
+    #fricciones .node-data { right: .4rem; bottom: 1rem; }
+    #metodo .method-steps { display: grid; grid-template-columns: 1fr; gap: .9rem; margin-top: 2rem; border: 0; }
+    #metodo .method-steps li { min-height: 0; display: grid; justify-items: center; gap: .8rem; padding: 1.5rem 1rem; border: 1px solid var(--line); background: rgba(255,253,247,.42); text-align: center; }
+    #metodo .method-steps li + li { padding-left: 1rem; }
+    #metodo .method-steps span { margin: 0; }
+    #metodo .method-steps strong { max-width: 16ch; margin: 0; font-size: 1.45rem; line-height: 1.05; }
+    #metodo .method-steps p { max-width: 30ch; margin: 0; }
+    #casos .nt-heading h2, #fricciones .nt-heading h2, #metodo .nt-heading h2 { max-width: 100%; overflow-wrap: anywhere; }
+    #casos, #fricciones, #metodo { overflow: hidden; }
     #arquitectura .nt-architecture { grid-template-columns: 1fr; padding-top: 1rem; }
     #arquitectura .nt-architecture::before, #arquitectura .nt-architecture::after { display: none; }
     #arquitectura .nt-architecture > div { min-height: 0; padding: 1.25rem 0; border-left: 0; border-bottom: 1px solid var(--line-light); opacity: 1; transform: none; }
