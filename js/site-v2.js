@@ -174,6 +174,12 @@
     const initCinematicScroll = () => {
         if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
         const reduced = prefersReducedMotion.matches;
+        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+        if (reduced) return;
+
+        gsap.registerPlugin(ScrollTrigger);
         const mm = gsap.matchMedia();
         const isEnglish = document.documentElement.lang === 'en';
 
@@ -188,22 +194,16 @@
         };
         cleanMarks();
 
-        // Mobile keeps native scrolling: no Lenis, pins, scrub or hero transforms.
-        if (reduced || !window.matchMedia('(min-width: 768px)').matches) return;
-
-        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
-        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-        requestAnimationFrame(raf);
-        gsap.registerPlugin(ScrollTrigger);
-
-        gsap.to('.story-hero .hero-copy', {
-            yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
-            scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
-        });
-        gsap.to('.hero-object', {
-            yPercent: 30, rotation: 12, scale: 1.22,
-            scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
-        });
+        if (window.matchMedia('(min-width: 768px)').matches) {
+            gsap.to('.story-hero .hero-copy', {
+                yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
+                scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+            });
+            gsap.to('.hero-object', {
+                yPercent: 30, rotation: 12, scale: 1.22,
+                scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+            });
+        }
 
         mm.add('(min-width: 768px)', () => {
             const signals = document.querySelector('#fricciones');
@@ -232,7 +232,7 @@
         });
 
         const stack = document.querySelector('.nt-stack');
-        if (stack) {
+        if (stack && window.matchMedia('(min-width: 768px)').matches) {
             const track = document.createElement('div');
             track.className = 'scroll-marquee-track';
             const content = isEnglish ? 'SOFTWARE · AI · XR · INTEGRATIONS · ' : 'SOFTWARE · IA · XR · INTEGRACIONES · ';
