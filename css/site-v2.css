@@ -1039,7 +1039,9 @@ body.home-2026 { background: var(--ink); }
   .story-hero .hero-copy { padding-block: 1rem; }
   .story-hero h1 { max-width: 9ch; font-size: clamp(3.4rem, 15vw, 6rem); }
   .story-hero .nt-hero-lead { font-size: 1rem; }
-  .hero-object { width: min(82vw, 23rem); height: min(48vh, 20rem); align-self: center; filter: drop-shadow: .6rem .6rem 0 var(--signal); }
+  .hero-object { width: min(68vw, 17rem); height: 15rem; align-self: center; filter: drop-shadow: .45rem .45rem 0 var(--signal); }
+  .hero-object::before { inset: 10%; }
+  .hero-object model-viewer { pointer-events: none; }
   .scroll-cue { position: static; margin: 1rem; }
   .story-panel, .story-panel > .nt-wrap { min-height: auto; }
   #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; }
