@@ -172,16 +172,24 @@
     if (year) year.textContent = String(new Date().getFullYear());
 
     const initCinematicScroll = () => {
-        if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
-        const reduced = prefersReducedMotion.matches;
-        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
-        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-        requestAnimationFrame(raf);
-        if (reduced) return;
+        if (!window.gsap || !window.ScrollTrigger || !document.querySelector('.story-hero')) return;
 
         gsap.registerPlugin(ScrollTrigger);
         const mm = gsap.matchMedia();
+        ScrollTrigger.saveStyles('.map-node, .nt-architecture > div');
+
         const isEnglish = document.documentElement.lang === 'en';
+        const createMarquee = () => {
+            const track = document.createElement('div');
+            track.className = 'scroll-marquee-track';
+            const content = isEnglish ? 'SOFTWARE · AI · XR · INTEGRATIONS · ' : 'SOFTWARE · IA · XR · INTEGRACIONES · ';
+            track.innerHTML = `<span>${content.repeat(3)}</span><span>${content.repeat(3)}</span>`;
+            const marquee = document.createElement('div');
+            marquee.className = 'scroll-marquee';
+            marquee.appendChild(track);
+            marquee.setAttribute('aria-hidden', 'true');
+            return marquee;
+        };
 
         const cleanMarks = () => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -192,9 +200,62 @@
                 node.nodeValue = node.nodeValue.replace(/[↗↓→]/g, '');
             });
         };
-        cleanMarks();
+        if (!prefersReducedMotion.matches) cleanMarks();
 
-        if (window.matchMedia('(min-width: 768px)').matches) {
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            const floats = Array.from(document.querySelectorAll('.map-node'), (node, index) =>
+                node.animate(
+                    [{ translate: '0 0' }, { translate: index % 2 ? '0 -4px' : '0 4px' }, { translate: '0 0' }],
+                    { duration: 3600 + index * 320, iterations: Infinity, easing: 'ease-in-out' }
+                )
+            );
+            return () => floats.forEach((animation) => animation.cancel());
+        });
+
+        // Landscape phones can cross the desktop width while still having very little vertical space.
+        const landscapePhone = '(pointer: coarse) and (max-height: 500px) and (max-width: 1024px)';
+        const motion = '(prefers-reduced-motion: no-preference)';
+        mm.add(`(max-width: 767px) and ${motion}, ${landscapePhone} and ${motion}`, () => {
+            // Let touch scrolling set the pace. Each card finishes entering before it reaches the header.
+            const enter = (selector, from) => {
+                document.querySelectorAll(selector).forEach((element) => {
+                    gsap.fromTo(element, from, {
+                        xPercent: 0, y: 0, scale: 1, opacity: 1, ease: 'power2.out',
+                        scrollTrigger: { trigger: element, start: 'top 96%', end: 'top 62%', scrub: true }
+                    });
+                });
+            };
+            gsap.to('.hero-copy', {
+                y: -24, opacity: .65, ease: 'none',
+                scrollTrigger: { trigger: '.hero-copy', start: 'top top', end: 'bottom top', scrub: true }
+            });
+            gsap.fromTo('.hero-object', { rotation: -9, scale: .88 }, {
+                rotation: 9, scale: 1.08, ease: 'none',
+                scrollTrigger: { trigger: '.hero-object', start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+            enter('.map-node', { y: 15, scale: .88, opacity: .2 });
+            enter('.nt-architecture > div', { y: 28, opacity: .28 });
+            enter('.nt-offers article', { xPercent: 7, opacity: .35 });
+            gsap.to('.nt-about img', {
+                yPercent: -5, ease: 'none',
+                scrollTrigger: { trigger: '.nt-about', start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+            const stack = document.querySelector('.nt-stack');
+            if (!stack) return;
+            const marquee = createMarquee();
+            stack.prepend(marquee);
+            gsap.to(marquee.firstElementChild, {
+                xPercent: -28, ease: 'none',
+                scrollTrigger: { trigger: marquee, start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+            return () => marquee.remove();
+        });
+
+        mm.add(`(min-width: 768px) and (not (${landscapePhone})) and ${motion}`, () => {
+            document.body.classList.add('desktop-motion');
+            const lenis = window.Lenis && new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+            const raf = (time) => lenis.raf(time * 1000);
+            if (lenis) gsap.ticker.add(raf);
             gsap.to('.story-hero .hero-copy', {
                 yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
                 scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
@@ -203,9 +264,7 @@
                 yPercent: 30, rotation: 12, scale: 1.22,
                 scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
             });
-        }
 
-        mm.add('(min-width: 768px)', () => {
             const signals = document.querySelector('#fricciones');
             if (signals) {
                 const nodes = gsap.utils.toArray('#fricciones .map-node');
@@ -229,48 +288,50 @@
                 const move = () => Math.max(0, track.scrollWidth - window.innerWidth);
                 gsap.to(track, { x: () => -move(), ease: 'none', scrollTrigger: { trigger: services, start: 'top top', end: () => `+=${move() + window.innerHeight}`, pin: true, scrub: 1, invalidateOnRefresh: true, snap: panels.length > 1 ? 1 / (panels.length - 1) : 1 } });
             }
+
+            const stack = document.querySelector('.nt-stack');
+            const original = stack && [...stack.childNodes];
+            let skew;
+            if (stack) {
+                const marquee = createMarquee();
+                const track = marquee.firstElementChild;
+                stack.replaceChildren(marquee);
+                let velocity = 0;
+                lenis?.on('scroll', ({ velocity: value }) => { velocity = Math.max(-12, Math.min(12, value)); });
+                gsap.to(track, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: stack, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+                skew = () => gsap.set(track, { skewX: velocity * -.15 });
+                gsap.ticker.add(skew);
+            }
+
+            const photo = document.querySelector('#equipo .nt-about img');
+            if (photo) gsap.to(photo, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '#equipo', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+
+            return () => {
+                document.body.classList.remove('desktop-motion');
+                if (lenis) {
+                    gsap.ticker.remove(raf);
+                    lenis.destroy();
+                }
+                if (stack) {
+                    gsap.ticker.remove(skew);
+                    stack.replaceChildren(...original);
+                }
+            };
         });
-
-        const stack = document.querySelector('.nt-stack');
-        if (stack && window.matchMedia('(min-width: 768px)').matches) {
-            const track = document.createElement('div');
-            track.className = 'scroll-marquee-track';
-            const content = isEnglish ? 'SOFTWARE · AI · XR · INTEGRATIONS · ' : 'SOFTWARE · IA · XR · INTEGRACIONES · ';
-            track.innerHTML = `<span>${content.repeat(3)}</span><span>${content.repeat(3)}</span>`;
-            const marquee = document.createElement('div');
-            marquee.className = 'scroll-marquee';
-            marquee.appendChild(track);
-            stack.replaceChildren(marquee);
-            let velocity = 0;
-            lenis.on('scroll', ({ velocity: value }) => { velocity = Math.max(-12, Math.min(12, value)); });
-            gsap.to(track, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: stack, start: 'top bottom', end: 'bottom top', scrub: 1 } });
-            gsap.ticker.add(() => { gsap.set(track, { skewX: velocity * -0.15 }); });
-        }
-
-        const photo = document.querySelector('#equipo .nt-about img');
-        if (photo) gsap.to(photo, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '#equipo', start: 'top bottom', end: 'bottom top', scrub: 1 } });
 
         document.querySelectorAll('.magnetic').forEach((button) => {
-            button.addEventListener('pointermove', (event) => { const rect = button.getBoundingClientRect(); gsap.to(button, { x: (event.clientX - rect.left - rect.width / 2) * .18, y: (event.clientY - rect.top - rect.height / 2) * .18, duration: .35 }); });
-            button.addEventListener('pointerleave', () => gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)' }));
+            button.addEventListener('pointermove', (event) => {
+                if (event.pointerType !== 'mouse' || prefersReducedMotion.matches) return;
+                const rect = button.getBoundingClientRect();
+                gsap.to(button, { x: (event.clientX - rect.left - rect.width / 2) * .18, y: (event.clientY - rect.top - rect.height / 2) * .18, duration: .35 });
+            });
+            button.addEventListener('pointerleave', () => {
+                if (!prefersReducedMotion.matches) gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)' });
+            });
         });
-        window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
     };
 
     initCinematicScroll();
-
-    if (!prefersReducedMotion.matches) {
-        document.querySelectorAll('.map-node').forEach((node, index) => {
-            node.animate(
-                [
-                    { translate: '0 0' },
-                    { translate: index % 2 ? '0 -4px' : '0 4px' },
-                    { translate: '0 0' }
-                ],
-                { duration: 3600 + (index * 320), iterations: Infinity, easing: 'ease-in-out' }
-            );
-        });
-    }
 
     const form = document.getElementById('contact-form');
     const status = document.getElementById('form-status');

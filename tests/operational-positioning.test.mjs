@@ -252,7 +252,8 @@ test('las cuatro páginas usan la versión actual de CSS y JavaScript', async ()
     ]);
 
     for (const html of pages) {
-        assert.match(html, /site-v2\.css\?v=6/);
-        assert.match(html, /site-v2\.js\?v=7/);
+        const home = html.includes('class="home-2026"');
+        assert.ok(html.includes(`site-v2.css?v=${home ? 7 : 6}"`));
+        assert.ok(html.includes(`site-v2.js?v=${home ? 8 : 7}"`));
     }
 });
