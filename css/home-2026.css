@@ -294,10 +294,8 @@ body.home-2026 { overflow-x: hidden; }
   .nt-contact::after { right: -4rem; font-size: 5.5rem; }
 }
 
-/* Desktop portfolio. Keep the phone layout and its gestures independent. */
+/* Desktop corrections for the original scroll sequence. */
 @media (min-width: 768px) {
-  body.home-2026 { overflow-x: clip; }
-  .home-2026 main { overflow: clip; }
   .home-2026 .desktop-nav, .home-2026 .language-link { font-size: .77rem; }
   .home-2026 .desktop-nav a, .home-2026 .language-link { padding-block: .8rem; }
   .home-2026 .desktop-nav a::after, .home-2026 .language-link::after { bottom: .35rem; }
@@ -305,9 +303,6 @@ body.home-2026 { overflow-x: hidden; }
   .home-2026 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   .home-2026 :is(input, textarea, button, summary, a) { scroll-margin-block: 1rem; }
   .home-2026 .nt-mono { font-family: var(--mono); font-size: .76rem; letter-spacing: .04em; }
-  .home-2026 .nt-wrap, #capacidades .nt-wrap, #contacto .nt-wrap {
-    width: min(100% - 2 * var(--gutter), 85rem);
-  }
   .story-hero {
     height: auto;
     padding-block: calc(var(--header-height) + 2rem) 4.5rem;
@@ -317,7 +312,7 @@ body.home-2026 { overflow-x: hidden; }
     grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
     gap: 3vw;
   }
-  .story-hero .nt-hero-layout > div:first-child { transform: none; padding: 0; }
+  .story-hero .nt-hero-layout > div:first-child { padding: 0; transform: none; }
   .story-hero .hero-copy { min-width: 0; }
   .story-hero::after { bottom: 1rem; color: rgba(17,17,15,.032); }
   .story-hero .hero-copy > .nt-accent { color: #aa3400; }
@@ -337,44 +332,23 @@ body.home-2026 { overflow-x: hidden; }
     line-height: 1.5;
   }
   .story-hero .nt-hero-foot { margin-top: 2rem; padding-top: .85rem; gap: .5rem 1.25rem; font-size: .7rem; }
-  .hero-object { width: 88%; height: min(38vw, 60svh, 35rem); perspective: 60rem; }
+  .hero-object { width: 88%; height: min(38vw, 60svh, 35rem); }
   .hero-object::before { inset-inline: 20%; }
   .hero-object model-viewer:not(:defined), .hero-object model-viewer[data-fallback] {
     background: url('../img/newtech-logo.png') center / 90% auto no-repeat;
   }
   .hero-object model-viewer::part(default-progress-bar) { display: none; }
   .hero-object model-viewer::part(default-progress-mask) { display: none; }
-  .hero-object model-viewer {
-    pointer-events: none;
-    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform .28s ease-out;
-  }
   .story-hero .scroll-cue { left: max(var(--gutter), (100% - 90rem) / 2); bottom: 1.35rem; }
-  .story-hero .nt-button { transform: none; transition: color .18s, background .18s, border-color .18s; }
-  .story-hero .nt-button:is(:hover,:focus-visible) {
-    background: var(--nt-orange); color: var(--nt-ink); border-color: var(--nt-ink);
-    box-shadow: 4px 4px 0 var(--nt-ink);
-  }
-  .story-hero .nt-button:active { box-shadow: none; }
-  .story-hero .nt-button::after { content: ''; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  .story-hero .nt-button { gap: 1rem; }
-  .story-hero .nt-button:hover { transform: none; }
-  .nt-link:hover { border-color: currentColor; }
-  .nt-section { padding-block: clamp(4rem, 6vw, 7rem); }
+  .story-hero .nt-button { transition: color .18s, background .18s, border-color .18s; }
   .nt-section:nth-of-type(even) .nt-heading > div { transform: none; }
   .nt-heading { grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.6fr); gap: 3vw; margin-bottom: 2.5rem; }
-  .nt-heading::before { left: 0; top: 2.4rem; width: 2rem; height: 2rem; }
   .nt-heading h2 { max-width: 23ch; font-size: clamp(2rem, 4.1vw, 4.3rem); letter-spacing: -.045em; line-height: 1.08; }
   .nt-intro { margin-top: 1rem; line-height: 1.5; }
-  #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; }
-  .nt-frictions .friction-map { grid-column: auto; height: clamp(30rem, 40vw, 38rem); margin-top: 0; }
-  #fricciones .map-node, .nt-frictions .map-node { opacity: 1; transform: none; }
   .map-node span { color: #a33505; }
   .map-node:hover { background: var(--nt-ink); color: var(--nt-paper); }
   .map-node:hover span { color: var(--nt-orange); }
   .map-node:hover small { color: var(--nt-paper); }
-  .map-core { aspect-ratio: auto; }
-  .map-core strong { max-width: none; }
   .nt-work .case-study {
     grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 2fr);
     gap: 1.25rem 2rem;
@@ -390,69 +364,6 @@ body.home-2026 { overflow-x: hidden; }
   .nt-work .case-flow { grid-column: 3; grid-row: 1 / 3; gap: 1rem; margin: 0; }
   .nt-work .case-flow div { padding-left: .8rem; }
   .nt-work .case-flow dd { margin-left: 0; font-size: 1rem; }
-  .nt-work .case-heading h3 { font-size: clamp(1.35rem, 2vw, 2rem); line-height: 1.13; }
-  .nt-work .case-heading p, .nt-work .case-flow dt, .nt-work .case-study > a,
-  .nt-method .method-steps span { font-size: .74rem; letter-spacing: .035em; }
-  .nt-method .method-steps li:nth-child(n) { transform: none; padding: clamp(.85rem, 1.4vw, 1.5rem); }
-  .nt-method .method-steps strong { margin-top: 2rem; line-height: 1.18; }
-  .nt-method .method-steps p { color: #514d45; }
-  .nt-method .method-steps li:hover { background: var(--nt-ink); color: var(--nt-paper); }
-  .nt-method .method-steps li:hover p { color: var(--nt-paper); }
-  .nt-method .method-steps li:hover span { color: var(--nt-orange); }
-  .nt-system .nt-architecture > div:hover { background: #24221e; }
-  .nt-system, .nt-stack { background: var(--nt-ink); }
-  #arquitectura .nt-architecture, .nt-system .nt-architecture {
-    position: relative;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding-top: 2.5rem;
-    border: 0;
-    background: none;
-  }
-  .nt-system .nt-architecture::before, .nt-system .nt-architecture::after {
-    content: ''; position: absolute; inset: 1.2rem 0 auto; height: 2px;
-    background: var(--nt-line-light);
-  }
-  #arquitectura .nt-architecture::after, .nt-system .nt-architecture::after {
-    width: 100%; background: var(--nt-orange); transform-origin: left;
-  }
-  #arquitectura .nt-architecture > div, .nt-system .nt-architecture > div {
-    min-height: 0; padding: 1.3rem 1vw; opacity: 1; transform: none;
-    border: 0; border-left: 1px solid var(--nt-line-light); transition: background .2s;
-  }
-  .nt-system .nt-architecture > div:first-child { border-left: 0; }
-  #arquitectura .nt-architecture h3, .nt-system .nt-architecture h3 { font-size: clamp(1rem, 1.5vw, 1.45rem); letter-spacing: -.035em; }
-  .nt-architecture b { font-weight: 500; }
-  #capacidades { min-height: auto; }
-  #capacidades .nt-heading, #capacidades .nt-system-note { width: auto; }
-  #capacidades .nt-offers, #capabilities .nt-offers {
-    display: grid;
-    width: auto;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    border: 0;
-  }
-  #capacidades .nt-offers article, #capabilities .nt-offers article {
-    width: auto; height: auto; min-height: 0; margin: 0; padding: clamp(1.5rem, 3vw, 3rem);
-    display: grid; grid-template-columns: auto 1fr; gap: .9rem 1.5rem;
-    border: 0; background: #fffcf5; color: var(--nt-ink);
-  }
-  .nt-offers article:nth-child(n) span { grid-row: span 2; margin: 0; color: inherit; font-size: .9rem; }
-  #capacidades .nt-offers article h3, #capabilities .nt-offers article h3 {
-    max-width: none; font-size: clamp(1.5rem, 2.6vw, 2.75rem); line-height: 1.12;
-  }
-  #capacidades .nt-offers article p, #capabilities .nt-offers article p { margin: 0; color: inherit; font-size: 1.07rem; }
-  :is(#capacidades,#capabilities) .nt-offers article:nth-child(2) { background: var(--nt-ink); color: var(--nt-paper); }
-  :is(#capacidades,#capabilities) .nt-offers article:nth-child(3) { background: var(--nt-orange); color: var(--nt-ink); }
-  :is(#capacidades,#capabilities) .nt-offers article:nth-child(4) { background: var(--nt-paper-deep); }
-  #equipo .nt-about, .nt-about { min-height: auto; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 5vw; }
-  #equipo .nt-about img, .nt-about img { height: auto; aspect-ratio: 1; transform: none; object-position: center 28%; }
-  .nt-about a { margin-bottom: 1.5rem; }
-  .nt-about .technical-profile { border-color: var(--nt-line); }
-  .nt-about .technical-profile summary, .nt-about .technical-grid section { color: var(--nt-ink); border-color: var(--nt-line); }
-  .nt-about .technical-grid { border-color: var(--nt-line); }
-  .technical-profile summary:is(:hover,:focus-visible) { color: var(--nt-orange-dark); }
-  .nt-stack-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .nt-stack-grid > div:nth-child(n) { transform: none; }
   .nt-contact .nt-wrap { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4vw; }
   .nt-contact .contact-heading, .nt-contact .contact-form { grid-column: auto; min-width: 0; margin: 0; }
   .nt-contact .contact-heading h2 { font-size: clamp(2.5rem, 4.65vw, 4.7rem); letter-spacing: -.045em; line-height: 1.04; }
@@ -466,35 +377,81 @@ body.home-2026 { overflow-x: hidden; }
   .nt-contact .contact-form label { font-size: .77rem; }
   .nt-contact .contact-form input:focus, .nt-contact .contact-form textarea:focus { border-bottom-width: 1px; box-shadow: 0 2px var(--signal); }
   .nt-contact .contact-form .consent-check input:focus { box-shadow: none; outline: 2px solid var(--ink); }
-  .nt-contact .submit-button { transition: color .2s, background .2s; }
-  .nt-contact .submit-button:hover, .home-2026 .whatsapp-float:hover { transform: none; }
-  .nt-contact .contact-direct a:hover { color: var(--nt-ink); }
-  .nt-contact .contact-direct a:focus-visible { color: var(--nt-ink); }
-  .nt-contact .form-end { flex-wrap: wrap; }
-  .nt-contact .form-status:empty { display: none; }
-  .nt-contact .submit-button { margin-left: auto; }
-  .home-2026 .site-footer a { overflow-wrap: anywhere; }
-  .home-2026 .whatsapp-float:hover { background: var(--nt-paper); color: var(--nt-ink); border-color: var(--nt-ink); }
-  .home-2026 .whatsapp-float { right: 1rem; bottom: 1rem; }
+  .magnetic { will-change: transform; }
+  .home-2026 .magnetic:hover { transform: none; }
+  .home-2026 .nt-button.magnetic { transition: color .2s, background .2s; }
+  .nt-heading::before { left: 0; top: 2.3rem; }
+  .nt-section { padding-block: clamp(4rem, 6vw, 7rem); }
+  #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; }
+  .nt-frictions .friction-map {
+    grid-column: auto; margin-top: 0; height: clamp(26rem, 55svh, 39rem);
+  }
+  :is(#fricciones,#frictions) .friction-map { min-height: 25rem; }
+  :is(#capacidades,#capabilities,.nt-frictions,.nt-system) .nt-heading {
+    margin-bottom: clamp(.8rem, 2svh, 2rem);
+  }
+  :is(#capacidades,#capabilities,.nt-frictions,.nt-system) .nt-heading h2 {
+    max-width: 30ch; font-size: clamp(1.8rem, min(3.4vw, 5svh), 4rem);
+  }
+  :is(#capacidades,#capabilities,.nt-frictions,.nt-system) .nt-intro {
+    margin-top: .6rem; font-size: 1rem; line-height: 1.4;
+  }
+  .nt-frictions .map-node { transition: background-color .2s, color .2s; }
+  .nt-frictions .map-node:hover { background: var(--nt-ink); color: var(--nt-paper); }
+  .nt-frictions .map-node:hover small { color: var(--nt-paper); }
+  #arquitectura .nt-architecture, #architecture .nt-architecture {
+    position: relative; grid-template-columns: repeat(5,minmax(0,1fr)); padding-top: 3rem; border-top: 0;
+  }
+  .nt-system .nt-architecture > div { transition: background-color .25s; }
+  #arquitectura .nt-architecture > div, #architecture .nt-architecture > div {
+    min-height: 0; padding: 1.2rem 1vw; border: 0; border-left: 1px solid var(--nt-line-light);
+  }
+  #arquitectura .nt-architecture h3, #architecture .nt-architecture h3 { font-size: clamp(1rem, 1.6vw, 1.65rem); }
+  #architecture .nt-architecture::before, #architecture .nt-architecture::after {
+    content: ''; position: absolute; top: 1.2rem; left: 0; width: 100%; height: 2px; background: var(--nt-line-light);
+  }
+  #architecture .nt-architecture::after { width: var(--architecture-progress, 0%); background: var(--signal); }
+  .desktop-motion #frictions .map-node { opacity: 0; transform: translateY(7rem) scale(.72); }
+  .desktop-motion #architecture .nt-architecture > div { opacity: .28; transform: translateY(2rem); }
+  .home-2026:not(.desktop-motion) #fricciones .map-node,
+  .home-2026:not(.desktop-motion) #arquitectura .nt-architecture > div { opacity: 1; transform: none; }
+
+  /* Keep each full-width panel inside the pinned viewport, including its description. */
+  :is(#capacidades,#capabilities) { overflow: hidden; }
+  :is(#capacidades,#capabilities) .nt-wrap { width: 100%; max-width: none; }
+  :is(#capacidades,#capabilities) :is(.nt-heading,.nt-system-note) {
+    width: min(100% - 2 * var(--gutter), 90rem); margin-inline: auto;
+  }
+  :is(#capacidades,#capabilities) .nt-offers {
+    display: flex; width: 100%; gap: 0; border: 0; background: transparent;
+  }
+  :is(#capacidades,#capabilities) .nt-offers article {
+    display: flex; flex: 0 0 100%; flex-direction: column; justify-content: space-between;
+    width: 100%; min-width: 0; height: auto; min-height: clamp(20rem, 58svh, 52rem);
+    margin: 0; padding: clamp(1.5rem, 4svh, 4rem) var(--gutter); gap: 1rem;
+    border: 0; border-block: 1px solid var(--nt-line);
+  }
+  :is(#capacidades,#capabilities) .nt-offers article:nth-child(1) { background: var(--paper-deep); }
+  :is(#capacidades,#capabilities) .nt-offers article:nth-child(2) { background: var(--ink); color: var(--paper); }
+  :is(#capacidades,#capabilities) .nt-offers article:nth-child(3) { background: var(--signal); color: var(--ink); }
+  :is(#capacidades,#capabilities) .nt-offers article:nth-child(4) { background: #c9c0ae; color: var(--ink); }
+  :is(#capacidades,#capabilities) .nt-offers article span { margin: 0; color: inherit; font-size: 1rem; }
+  :is(#capacidades,#capabilities) .nt-offers article h3 {
+    max-width: 17ch; font-size: clamp(2.5rem, min(7vw, 12svh), 9rem); line-height: 1; text-wrap: balance;
+  }
+  :is(#capacidades,#capabilities) .nt-offers article p {
+    max-width: 34rem; margin: 0; font-size: clamp(1rem, 1.5vw, 1.35rem); color: inherit;
+  }
+  .home-2026:not(.desktop-motion) :is(#capacidades,#capabilities) .nt-offers { flex-direction: column; }
+  .home-2026:not(.desktop-motion) :is(#capacidades,#capabilities) .nt-offers article { flex-basis: auto; }
+  .nt-contact .nt-wrap { align-items: start; }
   .home-2026 .privacy-panel { padding-block: 1rem; gap: 1rem; border-top-width: 3px; }
-  .privacy-index { display: none; }
-  .privacy-copy { grid-column: 1 / 9; }
-  .privacy-copy h2 { font-size: 1.25rem; line-height: 1.15; letter-spacing: -.035em; }
+  .privacy-copy h2 { font-size: 1.3rem; line-height: 1.1; }
   .privacy-copy br { display: none; }
   .privacy-copy em::before { content: ' '; }
-  .privacy-copy p, .privacy-copy a { margin-top: .4rem; }
-  .privacy-copy a, .privacy-actions button { font-size: .72rem; }
-  .privacy-actions { grid-column: 9 / 13; display: flex; flex-wrap: wrap; justify-content: flex-end; }
-  .privacy-actions button { flex: 1 1 auto; }
-  .home-2026 :is(.desktop-nav a, .language-link, .site-footer a, .nt-link) { min-height: 44px; display: inline-flex; align-items: center; }
-  .nt-contact :focus-visible, .nt-offers :focus-visible { outline-color: var(--ink); }
-  .home-2026 .site-header .desktop-nav a:last-child { font-weight: 700; }
-  .nt-section, .story-hero { scroll-margin-top: 0; }
-  .home-2026 .submit-button:focus-visible { outline-color: var(--ink); }
-  .home-2026 .magnetic:hover { transform: none; }
-  .nt-contact .contact-direct a { display: inline-flex; align-items: center; min-height: 44px; }
+  .privacy-copy p, .privacy-copy a { margin-top: .35rem; }
+  .privacy-actions button { font-size: .72rem; }
 }
-
 @media (min-width: 768px) and (max-width: 1150px) {
   .story-hero .nt-hero-layout { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
   .story-hero .nt-actions { gap: .75rem; }
@@ -502,39 +459,15 @@ body.home-2026 { overflow-x: hidden; }
   .story-hero .nt-hero-foot { gap: .5rem 1rem; font-size: .63rem; }
   .nt-work .case-study { grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem; }
   .nt-work .case-flow { grid-template-columns: 1fr; gap: 1rem; }
-  .nt-method .method-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .nt-method .method-steps li { min-height: 0; }
-  #arquitectura .nt-architecture, .nt-system .nt-architecture { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .nt-stack-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .nt-contact .field-pair { grid-template-columns: 1fr; }
+  #arquitectura .nt-architecture, #architecture .nt-architecture { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (min-width: 768px) and (max-width: 960px) {
+  .nt-contact .nt-wrap { grid-template-columns: 1fr; gap: 2rem; }
   .story-hero .nt-hero-layout { gap: 1rem; }
-  .story-hero .nt-actions { font-size: .92rem; }
-  .nt-heading, .nt-contact .nt-wrap { grid-template-columns: 1fr; }
-  .nt-contact .nt-wrap { gap: 2rem; }
-  .nt-contact .contact-form { max-width: 42rem; }
   .nt-heading::before { display: none; }
-  .nt-frictions .friction-map { height: 35rem; }
   .map-node { width: 12rem; }
-  .nt-offers article:nth-child(n) span { grid-row: auto; }
-  .nt-offers article:nth-child(n) h3, .nt-offers article:nth-child(n) p { grid-column: 1 / -1; }
-}
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  @keyframes nt-rise { from { translate: 0 1rem; opacity: .75; } }
-  @keyframes nt-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  @keyframes nt-depth { to { transform: translateY(6%) rotate(5deg); } }
-  @supports (animation-timeline: view()) {
-    .story-hero { view-timeline-name: --hero; }
-    .hero-object { animation: nt-depth linear both; animation-timeline: --hero; animation-range: exit 0% exit 95%; }
-    .map-node, .nt-architecture > div, .nt-offers article {
-      animation: nt-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 80%;
-    }
-    .nt-system .nt-architecture::after {
-      animation: nt-draw linear both; animation-timeline: view(); animation-range: cover 10% cover 65%;
-    }
-  }
 }
 @media (min-width: 768px) and (prefers-reduced-motion: reduce) {
-  .home-2026 *, .home-2026 *::before, .home-2026 *::after { transition: none; animation: none; }
+  .home-2026 .magnetic, .home-2026 .map-node { transition: none; }
 }

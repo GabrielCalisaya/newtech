@@ -171,52 +171,17 @@
     const year = document.getElementById('year');
     if (year) year.textContent = String(new Date().getFullYear());
 
-    // Desktop has its own scroll effects. Keep the native wheel, hash navigation
-    // and hit areas together, including when a window crosses the breakpoint.
-    const initDesktopMotion = () => {
-        const desktop = matchMedia('(min-width: 768px)');
-        const viewer = document.querySelector('.hero-object model-viewer');
-        if (!viewer) return;
-        const mouse = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-        const reset = () => {
-            viewer.style.removeProperty('--tilt-x');
-            viewer.style.removeProperty('--tilt-y');
-        };
-        const move = (event) => {
-            if (event.pointerType !== 'mouse') return;
-            const rect = viewer.parentElement.getBoundingClientRect();
-            const axis = (pos, start, size) => Math.max(-1, Math.min(1, 2 * (pos - start) / size - 1));
-            viewer.style.setProperty('--tilt-y', axis(event.clientX, rect.left, rect.width) * 9 + 'deg');
-            viewer.style.setProperty('--tilt-x', axis(event.clientY, rect.top, rect.height) * -7 + 'deg');
-        };
-        const sync = () => {
-            if (desktop.matches && mouse.matches) {
-                viewer.parentElement.addEventListener('pointermove', move);
-                viewer.parentElement.addEventListener('pointerleave', reset);
-                window.addEventListener('blur', reset);
-            } else {
-                viewer.parentElement.removeEventListener('pointermove', move);
-                viewer.parentElement.removeEventListener('pointerleave', reset);
-                window.removeEventListener('blur', reset);
-                reset();
-            }
-        };
-        viewer.addEventListener('error', () => viewer.setAttribute('data-fallback', ''));
-        viewer.addEventListener('load', () => viewer.removeAttribute('data-fallback'));
-        desktop.addEventListener('change', sync);
-        mouse.addEventListener('change', sync);
-        sync();
-    };
-
     const initCinematicScroll = () => {
         if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
         const reduced = prefersReducedMotion.matches;
+        if (reduced && matchMedia('(min-width: 768px)').matches) return;
         const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
         const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
         requestAnimationFrame(raf);
         if (reduced) return;
 
         gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia();
 
         const cleanMarks = () => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -229,17 +194,142 @@
         };
         cleanMarks();
 
-        document.querySelectorAll('.magnetic').forEach((button) => {
-            button.addEventListener('pointermove', (event) => { const rect = button.getBoundingClientRect(); gsap.to(button, { x: (event.clientX - rect.left - rect.width / 2) * .18, y: (event.clientY - rect.top - rect.height / 2) * .18, duration: .35 }); });
-            button.addEventListener('pointerleave', () => gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)' }));
+        mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+            // Keep each scene's content in the visible space below the fixed header.
+            const pinStart = (content) => () => {
+                const bottom = window.innerHeight - 20;
+                const top = Math.max(76, (bottom - content.offsetHeight + 76) / 2);
+                return 'top ' + (Math.min(top, bottom - content.offsetHeight) - content.offsetTop) + 'px';
+            };
+            document.body.classList.add('desktop-motion');
+            gsap.to('.story-hero .hero-copy', {
+                yPercent: -22, scale: .78, opacity: .25, clipPath: 'inset(0 0 38% 0)',
+                scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+            });
+            gsap.to('.hero-object', {
+                yPercent: 30, rotation: 12, scale: 1.22,
+                scrollTrigger: { trigger: '.story-hero', start: 'top top', end: '+=100%', scrub: 1 }
+            });
+
+            const signals = document.querySelector('.nt-frictions');
+            if (signals) {
+                const nodes = gsap.utils.toArray(signals.querySelectorAll('.map-node'));
+                const timeline = gsap.timeline({ scrollTrigger: { trigger: signals, start: pinStart(signals.querySelector('.nt-wrap')), end: '+=260%', pin: true, scrub: 1, invalidateOnRefresh: true } });
+                timeline.to(signals.querySelector('.nt-heading'), { yPercent: -12, opacity: .35, duration: .7 });
+                nodes.forEach((node) => timeline.to(node, { opacity: 1, y: 0, scale: 1, duration: .65, ease: 'power3.out' }));
+            }
+
+            const architecture = document.querySelector('.nt-system');
+            if (architecture) {
+                const stages = gsap.utils.toArray(architecture.querySelectorAll('.nt-architecture > div'));
+                const timeline = gsap.timeline({ scrollTrigger: { trigger: architecture, start: pinStart(architecture.querySelector('.nt-wrap')), end: '+=240%', pin: true, scrub: 1, invalidateOnRefresh: true } });
+                timeline.to(architecture, { '--architecture-progress': '100%', duration: 1 }, 0);
+                stages.forEach((stage) => timeline.to(stage, { opacity: 1, y: 0, duration: .55 }, '<.35'));
+            }
+
+            const services = document.querySelector('#capacidades, #capabilities');
+            const track = services?.querySelector('.nt-offers');
+            if (services && track) {
+                const panels = gsap.utils.toArray(track.children);
+                const move = () => Math.max(0, track.scrollWidth - services.clientWidth);
+                gsap.to(track, {
+                    x: () => -move(), ease: 'none',
+                    scrollTrigger: {
+                        trigger: services, start: pinStart(track),
+                        end: () => `+=${move() + window.innerHeight}`,
+                        pin: true, scrub: 1, invalidateOnRefresh: true,
+                        snap: panels.length > 1 && {
+                            snapTo: 1 / (panels.length - 1), directional: false,
+                            duration: { min: .15, max: .45 }, delay: .25
+                        }
+                    }
+                });
+            }
+            const stack = document.querySelector('.nt-stack');
+            const original = stack && [...stack.childNodes];
+            let skew, onVelocity;
+            if (stack) {
+                const track = document.createElement('div');
+                track.className = 'scroll-marquee-track';
+                const content = isEnglish ? 'SOFTWARE · AI · XR · INTEGRATIONS · ' : 'SOFTWARE · IA · XR · INTEGRACIONES · ';
+                track.innerHTML = `<span>${content.repeat(3)}</span><span>${content.repeat(3)}</span>`;
+                const marquee = document.createElement('div');
+                marquee.className = 'scroll-marquee';
+                marquee.appendChild(track);
+                stack.replaceChildren(marquee);
+                let velocity = 0;
+                onVelocity = ({ velocity: value }) => { velocity = Math.max(-12, Math.min(12, value)); };
+                lenis.on('scroll', onVelocity);
+                gsap.to(track, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: stack, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+                skew = () => gsap.set(track, { skewX: velocity * -0.15 });
+                gsap.ticker.add(skew);
+            }
+
+            const photo = document.querySelector('.nt-about img');
+            if (photo) gsap.to(photo, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: photo.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 1 } });
+
+            const button = document.querySelector('.magnetic');
+            const reset = () => gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)', overwrite: 'auto' });
+            const follow = (event) => {
+                if (event.pointerType !== 'mouse') return;
+                // Measure from the untransformed center so motion cannot chase itself.
+                const rect = button.getBoundingClientRect();
+                const offset = (value, start, size, axis, limit) =>
+                    gsap.utils.clamp(-limit, limit, (value - start - size / 2 + gsap.getProperty(button, axis)) * .18);
+                gsap.to(button, {
+                    x: offset(event.clientX, rect.left, rect.width, 'x', 10),
+                    y: offset(event.clientY, rect.top, rect.height, 'y', 5),
+                    duration: .35, overwrite: 'auto'
+                });
+            };
+            button?.addEventListener('pointermove', follow);
+            button?.addEventListener('pointerleave', reset);
+            button?.addEventListener('pointercancel', reset);
+            if (button) window.addEventListener('blur', reset);
+            return () => {
+                document.body.classList.remove('desktop-motion');
+                if (stack) {
+                    gsap.ticker.remove(skew);
+                    lenis.off('scroll', onVelocity);
+                    stack.replaceChildren(...original);
+                }
+                button?.removeEventListener('pointermove', follow);
+                button?.removeEventListener('pointerleave', reset);
+                button?.removeEventListener('pointercancel', reset);
+                window.removeEventListener('blur', reset);
+                if (button) {
+                    gsap.killTweensOf(button);
+                    button.style.removeProperty('transform');
+                }
+            };
         });
+
+        // Preserve the existing touch interactions on phones.
+        mm.add('(max-width: 767px)', () => {
+            const photo = document.querySelector('#equipo .nt-about img');
+            if (photo) gsap.to(photo, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '#equipo', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+            const button = document.querySelector('.magnetic');
+            if (!button) return;
+            const move = (event) => {
+                const rect = button.getBoundingClientRect();
+                gsap.to(button, { x: (event.clientX - rect.left - rect.width / 2) * .18, y: (event.clientY - rect.top - rect.height / 2) * .18, duration: .35 });
+            };
+            const leave = () => gsap.to(button, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1, .4)' });
+            button.addEventListener('pointermove', move);
+            button.addEventListener('pointerleave', leave);
+            return () => {
+                button.removeEventListener('pointermove', move);
+                button.removeEventListener('pointerleave', leave);
+                gsap.killTweensOf(button);
+                button.style.removeProperty('transform');
+            };
+        });
+        window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
     };
 
-    const desktopHome = document.querySelector('.story-hero') && matchMedia('(min-width: 768px)').matches;
-    if (document.querySelector('.story-hero')) initDesktopMotion();
-    if (!desktopHome) initCinematicScroll();
+    initCinematicScroll();
 
-    if (!prefersReducedMotion.matches && window.innerWidth < 768) {
+    if (!prefersReducedMotion.matches) {
         document.querySelectorAll('.map-node').forEach((node, index) => {
             node.animate(
                 [
