@@ -14,7 +14,7 @@ test("publica bases completas y accesibles para el sorteo de la página web", as
   assert.match(html, /<html lang="es">/);
   assert.match(
     html,
-    /rel="canonical" href="https:\/\/www\.newtech\.net\.ar\/bases-sorteo\/"/,
+    /rel="canonical" href="https:\/\/newtech\.net\.ar\/bases-sorteo\/"/,
   );
   assert.match(html, /name="robots" content="noindex, follow"/);
   assert.match(html, /13 de octubre de 2026/);
@@ -46,4 +46,7 @@ test("publica bases completas y accesibles para el sorteo de la página web", as
 
   assert.match(buildScript, /"bases-sorteo"/);
   assert.match(home, /href="bases-sorteo\/">Bases del sorteo/);
+  assert.match(home, /Bases del sorteo de octubre de 2026/);
+  const english = await read("../en/index.html");
+  assert.match(english, /href="\.\.\/bases-sorteo\/" hreflang="es">October 2026 giveaway rules/);
 });

@@ -14,6 +14,8 @@ body.home-2026 { background: var(--nt-paper); color: var(--nt-ink); font-family:
 .home-2026 .menu-glyph, .home-2026 .menu-glyph::before { background: var(--nt-ink); }
 .home-2026 .mobile-nav { background: var(--nt-ink); color: var(--nt-paper); border-color: var(--nt-orange); }
 .home-2026 .site-footer { background: var(--nt-ink); border-color: var(--nt-orange); }
+/* Leave the legal links above the floating WhatsApp button at the end of the page. */
+.home-2026 .site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .home-2026 .footer-brand p { color: var(--nt-paper); }
 .home-2026 .footer-nav>span, .home-2026 .footer-contact>span { color: var(--nt-orange); }
 .home-2026 .site-footer a:hover { color: var(--nt-orange); }
