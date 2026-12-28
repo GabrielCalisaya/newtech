@@ -985,7 +985,7 @@ body.home-2026 { background: var(--ink); }
 .story-hero h1 span { display: block; color: var(--signal); }
 .story-hero .nt-hero-lead { max-width: 42rem; margin: 2rem 0; font-size: clamp(1.05rem, 1.45vw, 1.3rem); }
 .hero-object { position: relative; z-index: 1; width: min(42vw, 38rem); height: min(70vh, 38rem); justify-self: center; filter: drop-shadow(1.2rem 1.2rem 0 var(--signal)); }
-.hero-object::before { content: ''; position: absolute; inset: 15%; border: 1px solid var(--line); border-radius: 50%; transform: rotate(-18deg) scaleX(1.3); }
+.hero-object::before { content: ''; position: absolute; pointer-events: none; inset: 15%; border: 1px solid var(--line); border-radius: 50%; transform: rotate(-18deg) scaleX(1.3); }
 .hero-object model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
 .scroll-cue { position: absolute; left: var(--gutter); bottom: 2rem; color: var(--muted); font: .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .scroll-cue::before { content: ''; display: inline-block; width: 3rem; height: 1px; margin: 0 .7rem .25rem 0; background: var(--signal); }
@@ -1034,7 +1034,7 @@ body.home-2026 { background: var(--ink); }
 .contact-direct a { transition: transform .25s ease, color .25s ease; }
 .contact-direct a:hover { color: var(--paper); }
 
-@media (max-width: 767px) {
+@media (max-width: 900px), (max-height: 539px) {
   .story-hero { height: auto; min-height: 100svh; padding-block: calc(var(--header-height) + 2rem) 4rem; }
   .story-hero .nt-hero-layout { width: min(100% - 2rem, 42rem); display: flex; flex-direction: column; align-items: stretch; gap: 2rem; }
   .story-hero .hero-copy { padding-block: 1rem; }
@@ -1067,13 +1067,12 @@ body.home-2026 { background: var(--ink); }
 }
 
 /* Targeted mobile fixes: preserve the desktop choreography and only contain the layout. */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px) {
+@media (max-width: 900px), (max-height: 539px) {
     .story-hero { min-height: 100svh; height: auto; padding-top: calc(var(--header-height) + 2rem); padding-bottom: 3rem; }
     .story-hero .nt-hero-layout { display: flex; flex-direction: column; gap: 1.5rem; width: min(100% - 2rem, 42rem); }
     .story-hero .hero-copy { padding-block: 1rem; }
     .story-hero h1 { max-width: 9ch; font-size: clamp(3.2rem, 14vw, 5.4rem); }
     .hero-object { width: min(68vw, 17rem); height: 15rem; margin-inline: auto; filter: drop-shadow(.45rem .45rem 0 var(--signal)); }
-    .hero-object model-viewer { pointer-events: none; }
     .scroll-cue { position: static; margin: 1rem; }
     #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; min-height: 0; }
     /* Reserve space for the center and both pairs of floating cards as text wraps. */

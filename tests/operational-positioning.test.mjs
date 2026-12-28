@@ -253,7 +253,12 @@ test('las cuatro páginas usan la versión actual de CSS y JavaScript', async ()
 
     for (const html of pages) {
         const home = html.includes('class="home-2026"');
-        assert.ok(html.includes(`site-v2.css?v=${home ? 7 : 6}"`));
-        assert.ok(html.includes(`site-v2.js?v=${home ? 8 : 7}"`));
+        if (home) {
+            assert.ok(html.includes('home-2026.css?v=4"'));
+            assert.match(html, /<model-viewer [^>]*camera-controls [^>]*touch-action="pan-y"/);
+            assert.ok(html.includes('class="logo-loader"'));
+        }
+        assert.ok(html.includes(`site-v2.css?v=${home ? 8 : 6}"`));
+        assert.ok(html.includes(`site-v2.js?v=${home ? 9 : 7}"`));
     }
 });
