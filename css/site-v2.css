@@ -985,7 +985,7 @@ body.home-2026 { background: var(--ink); }
 .story-hero h1 span { display: block; color: var(--signal); }
 .story-hero .nt-hero-lead { max-width: 42rem; margin: 2rem 0; font-size: clamp(1.05rem, 1.45vw, 1.3rem); }
 .hero-object { position: relative; z-index: 1; width: min(42vw, 38rem); height: min(70vh, 38rem); justify-self: center; filter: drop-shadow(1.2rem 1.2rem 0 var(--signal)); }
-.hero-object::before { content: ''; position: absolute; inset: 15%; border: 1px solid var(--line); border-radius: 50%; transform: rotate(-18deg) scaleX(1.3); }
+.hero-object::before { content: ''; position: absolute; pointer-events: none; inset: 15%; border: 1px solid var(--line); border-radius: 50%; transform: rotate(-18deg) scaleX(1.3); }
 .hero-object model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
 .scroll-cue { position: absolute; left: var(--gutter); bottom: 2rem; color: var(--muted); font: .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .scroll-cue::before { content: ''; display: inline-block; width: 3rem; height: 1px; margin: 0 .7rem .25rem 0; background: var(--signal); }
@@ -995,7 +995,7 @@ body.home-2026 { background: var(--ink); }
 #fricciones .nt-wrap, #arquitectura .nt-wrap { display: grid; grid-template-rows: auto 1fr; align-content: center; }
 #fricciones .nt-heading, #arquitectura .nt-heading { margin-bottom: 2rem; }
 #fricciones .friction-map { min-height: 28rem; margin-top: 0; }
-#fricciones .map-node { opacity: 0; transform: translateY(7rem) scale(.72) rotate(var(--tilt, 0deg)); }
+.desktop-motion #fricciones .map-node { opacity: 0; transform: translateY(7rem) scale(.72) rotate(var(--tilt, 0deg)); }
 #fricciones .map-node:nth-of-type(3) { --tilt: 3deg; }
 #fricciones .map-node:nth-of-type(4) { --tilt: -4deg; }
 #fricciones .map-node:nth-of-type(5) { --tilt: 4deg; }
@@ -1004,7 +1004,8 @@ body.home-2026 { background: var(--ink); }
 #arquitectura .nt-architecture { position: relative; grid-template-columns: repeat(5, minmax(12rem, 1fr)); border: 0; padding-top: 3rem; }
 #arquitectura .nt-architecture::before { content: ''; position: absolute; top: 1.2rem; left: 0; right: 0; height: 2px; background: rgba(242,239,230,.18); }
 #arquitectura .nt-architecture::after { content: ''; position: absolute; top: 1.2rem; left: 0; width: var(--architecture-progress, 0%); height: 2px; background: var(--signal); }
-#arquitectura .nt-architecture > div { min-height: 14rem; padding: 1.2rem 1.4rem; border: 0; border-left: 1px solid var(--line-light); opacity: .28; transform: translateY(2rem); }
+#arquitectura .nt-architecture > div { min-height: 14rem; padding: 1.2rem 1.4rem; border: 0; border-left: 1px solid var(--line-light); }
+.desktop-motion #arquitectura .nt-architecture > div { opacity: .28; transform: translateY(2rem); }
 #arquitectura .nt-architecture > div:first-child { border-left: 0; }
 #arquitectura .nt-architecture h3 { font-size: clamp(1.35rem, 2.4vw, 2.7rem); }
 #capacidades { min-height: 100svh; overflow: hidden; background: var(--paper); }
@@ -1033,7 +1034,7 @@ body.home-2026 { background: var(--ink); }
 .contact-direct a { transition: transform .25s ease, color .25s ease; }
 .contact-direct a:hover { color: var(--paper); }
 
-@media (max-width: 767px) {
+@media (max-width: 900px), (max-height: 539px) {
   .story-hero { height: auto; min-height: 100svh; padding-block: calc(var(--header-height) + 2rem) 4rem; }
   .story-hero .nt-hero-layout { width: min(100% - 2rem, 42rem); display: flex; flex-direction: column; align-items: stretch; gap: 2rem; }
   .story-hero .hero-copy { padding-block: 1rem; }
@@ -1066,23 +1067,39 @@ body.home-2026 { background: var(--ink); }
 }
 
 /* Targeted mobile fixes: preserve the desktop choreography and only contain the layout. */
-@media (max-width: 767px) {
+@media (max-width: 900px), (max-height: 539px) {
     .story-hero { min-height: 100svh; height: auto; padding-top: calc(var(--header-height) + 2rem); padding-bottom: 3rem; }
     .story-hero .nt-hero-layout { display: flex; flex-direction: column; gap: 1.5rem; width: min(100% - 2rem, 42rem); }
     .story-hero .hero-copy { padding-block: 1rem; }
     .story-hero h1 { max-width: 9ch; font-size: clamp(3.2rem, 14vw, 5.4rem); }
     .hero-object { width: min(68vw, 17rem); height: 15rem; margin-inline: auto; filter: drop-shadow(.45rem .45rem 0 var(--signal)); }
-    .hero-object model-viewer { pointer-events: none; }
     .scroll-cue { position: static; margin: 1rem; }
     #fricciones .nt-wrap, #arquitectura .nt-wrap { display: block; min-height: 0; }
-    #fricciones .friction-map { display: block; position: relative; width: 100%; height: 30rem; min-height: 30rem; margin-top: 2rem; padding: 0; overflow: hidden; }
-    #fricciones .friction-map::before, #fricciones .friction-map::after { display: block; }
-    #fricciones .map-core { position: absolute; inset: 50% auto auto 50%; width: 9.5rem; min-height: 0; height: 9.5rem; padding: 1rem; border-radius: 50%; transform: translate(-50%, -50%); }
-    #fricciones .map-node { position: absolute; opacity: 1; transform: none; width: 9.8rem; padding: .8rem; }
-    #fricciones .node-queries { left: .4rem; top: 1rem; }
-    #fricciones .node-stock { right: .4rem; top: 4.5rem; }
-    #fricciones .node-tasks { left: .4rem; bottom: 4.5rem; }
-    #fricciones .node-data { right: .4rem; bottom: 1rem; }
+    /* Reserve space for the center and both pairs of floating cards as text wraps. */
+    .nt-frictions .friction-map {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem .75rem; height: auto; min-height: 30rem;
+        margin: 2rem 0 0; padding: 1rem .6rem 1.5rem;
+    }
+    .nt-frictions .friction-map::before, .nt-frictions .friction-map::after { display: block; }
+    .nt-frictions .map-core {
+        position: relative; inset: auto; grid-area: 2 / 1 / 3 / -1; place-self: center;
+        width: 9.5rem; min-height: 0; height: 9.5rem; padding: 1rem; border-radius: 50%; transform: none;
+    }
+    .nt-frictions .map-node {
+        position: relative; inset: auto; opacity: 1; transform: none;
+        width: 100%; max-width: 12rem; min-width: 0; padding: .75rem; overflow-wrap: anywhere;
+    }
+    .nt-frictions .node-stock, .nt-frictions .node-data { justify-self: end; }
+    .nt-frictions .map-node strong { font-size: clamp(.875rem, 4vw, 1.2rem); }
+    .nt-frictions .friction-map figcaption { position: static; grid-column: 1 / -1; }
+    .nt-stack .scroll-marquee { padding-block: 1rem 2rem; }
+    .nt-stack .scroll-marquee-track {
+        font-size: clamp(2.5rem, 11vw, 4rem); line-height: 1.1; letter-spacing: -.055em; word-spacing: .18em;
+    }
+    .nt-stack .scroll-marquee-track span { white-space: pre; }
+    .nt-system .nt-architecture > div { transform: none; opacity: 1; transition: background-color .35s; }
+    .nt-offers article h3 { overflow-wrap: anywhere; }
     #metodo .method-steps { display: grid; grid-template-columns: 1fr; gap: .9rem; margin-top: 2rem; border: 0; }
     #metodo .method-steps li { min-height: 0; display: grid; justify-items: center; gap: .8rem; padding: 1.5rem 1rem; border: 1px solid var(--line); background: rgba(255,253,247,.42); text-align: center; }
     #metodo .method-steps li + li { padding-left: 1rem; }
@@ -1191,6 +1208,7 @@ body.home-2026 { background: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    #fricciones .map-node, #arquitectura .nt-architecture > div { opacity: 1 !important; transform: none !important; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
 }

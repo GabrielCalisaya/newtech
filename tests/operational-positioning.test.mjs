@@ -10,9 +10,9 @@ test('publica versiones rastreables en español e inglés', async () => {
 
     assert.match(es, /<html lang="es">/);
     assert.match(en, /<html lang="en">/);
-    assert.match(es, /hreflang="en" href="https:\/\/www\.newtech\.net\.ar\/en\/"/);
-    assert.match(en, /hreflang="es" href="https:\/\/www\.newtech\.net\.ar\/"/);
-    assert.match(en, /rel="canonical" href="https:\/\/www\.newtech\.net\.ar\/en\/"/);
+    assert.match(es, /hreflang="en" href="https:\/\/newtech\.net\.ar\/en\/"/);
+    assert.match(en, /hreflang="es" href="https:\/\/newtech\.net\.ar\/"/);
+    assert.match(en, /rel="canonical" href="https:\/\/newtech\.net\.ar\/en\/"/);
 });
 
 test('la portada española sigue una sola narrativa comercial', async () => {
@@ -22,7 +22,11 @@ test('la portada española sigue una sola narrativa comercial', async () => {
         assert.match(html, new RegExp(`id="${id}"`));
     }
     assert.equal((html.match(/class="case-study/g) || []).length, 3);
-    assert.equal((html.match(/class="button button-primary"/g) || []).length, 1);
+    const primary = [...html.matchAll(/<a\b[^>]*\bclass="([^"]*)"[^>]*>/g)]
+        .filter(([, classes]) => classes.split(/\s+/).includes('button-primary'));
+    assert.equal(primary.length, 1);
+    assert.ok(primary[0][1].split(/\s+/).includes('button'));
+    assert.match(primary[0][0], /href="#contacto"/);
     assert.match(html, /Gabriel Calisaya/);
     assert.match(html, /mapa de fricciones/i);
 });
@@ -119,11 +123,43 @@ test('define una escala tipográfica específica para móviles angostos', async 
 });
 
 test('incluye los dos idiomas en el sitemap', async () => {
-    const sitemap = await read('../sitemap.xml');
+    const [sitemap, robots] = await Promise.all([read('../sitemap.xml'), read('../robots.txt')]);
+    const origin = 'https://newtech.net.ar';
+    assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+    const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => entry);
+    const translations = [
+        { es: '/', en: '/en/' },
+        { es: '/privacidad.html', en: '/en/privacy.html' }
+    ];
+    const locations = new Set();
 
-    assert.match(sitemap, /<loc>https:\/\/www\.newtech\.net\.ar\/<\/loc>/);
-    assert.match(sitemap, /<loc>https:\/\/www\.newtech\.net\.ar\/en\/<\/loc>/);
-    assert.match(sitemap, /<lastmod>2026-09-24<\/lastmod>/);
+    for (const entry of entries) {
+        const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+        assert.equal(new URL(loc).origin, origin);
+        assert.ok(!locations.has(loc), `URL repetida: ${loc}`);
+        locations.add(loc);
+        const date = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+        assert.match(date, /^\d{4}-\d{2}-\d{2}$/, loc);
+        assert.equal(new Date(date).toISOString().slice(0, 10), date, loc);
+    }
+
+    assert.ok(locations.has(origin + '/experiencias/'));
+    assert.ok(!locations.has(origin + '/bases-sorteo/'), 'Las bases llevan noindex');
+    for (const pair of translations) {
+        for (const path of Object.values(pair)) {
+            const url = origin + path;
+            const file = '..' + (path.endsWith('/') ? path + 'index.html' : path);
+            const html = await read(file);
+            const entry = entries.find(block => block.includes(`<loc>${url}</loc>`));
+            assert.ok(entry, `Falta ${url} en el sitemap`);
+            assert.ok(html.includes(`rel="canonical" href="${url}"`));
+            for (const [lang, target] of Object.entries(pair)) {
+                const alternate = `hreflang="${lang}" href="${origin}${target}"`;
+                assert.ok(html.includes(alternate), file);
+                assert.ok(entry.includes(alternate), url);
+            }
+        }
+    }
 });
 
 test('la analítica opcional no incluye el proveedor anterior', async () => {
@@ -150,8 +186,11 @@ test('presenta un perfil técnico bilingüe sin desplazar el criterio de negocio
     assert.match(es, /Ver perfil técnico/);
     assert.match(en, /View technical profile/);
 
-    for (const technology of ['Angular', 'React', 'Next.js', 'TypeScript', '.NET 8', 'Node.js', 'Google Apps Script', 'Unity', 'MindAR', 'Cloudflare']) {
-        assert.match(es, new RegExp(technology.replace('.', '\\.')));
+    for (const html of [es, en]) {
+        const profile = html.match(/<details class="technical-profile">([\s\S]*?)<\/details>/)?.[1];
+        for (const technology of ['Angular', 'React', 'Next.js', 'TypeScript', '.NET 8', 'Node.js', 'Google Apps Script', 'Unity', 'MindAR', 'Cloudflare']) {
+            assert.ok(profile?.includes(technology), `Falta ${technology} en el perfil técnico`);
+        }
     }
 
     assert.match(es, /Documentación técnica \/ ES \+ EN/);
@@ -160,17 +199,16 @@ test('presenta un perfil técnico bilingüe sin desplazar el criterio de negocio
 });
 
 test('publica políticas de privacidad completas y enlazadas en ambos idiomas', async () => {
-    const [es, en, homeEn, sitemap] = await Promise.all([
+    const [es, en, homeEn] = await Promise.all([
         read('../privacidad.html'),
         read('../en/privacy.html'),
-        read('../en/index.html'),
-        read('../sitemap.xml')
+        read('../en/index.html')
     ]);
 
     assert.match(es, /<html lang="es">/);
     assert.match(en, /<html lang="en">/);
-    assert.match(es, /hreflang="en" href="https:\/\/www\.newtech\.net\.ar\/en\/privacy\.html"/);
-    assert.match(en, /hreflang="es" href="https:\/\/www\.newtech\.net\.ar\/privacidad\.html"/);
+    assert.match(es, /hreflang="en" href="https:\/\/newtech\.net\.ar\/en\/privacy\.html"/);
+    assert.match(en, /hreflang="es" href="https:\/\/newtech\.net\.ar\/privacidad\.html"/);
     assert.match(homeEn, /href="privacy\.html">Privacy/);
 
     for (const section of ['responsable', 'datos', 'finalidades', 'proveedores', 'transferencias', 'conservacion', 'derechos', 'seguridad', 'cookies', 'menores', 'cambios']) {
@@ -180,7 +218,6 @@ test('publica políticas de privacidad completas y enlazadas en ambos idiomas', 
         assert.match(en, new RegExp(`id="${section}"`));
     }
 
-    assert.match(sitemap, /<loc>https:\/\/www\.newtech\.net\.ar\/en\/privacy\.html<\/loc>/);
 });
 
 test('no activa Google Analytics antes del consentimiento explícito', async () => {
@@ -224,8 +261,9 @@ test('la interfaz inglesa no conserva controles escritos en español', async () 
     const combined = `${home}\n${privacy}`;
 
     assert.doesNotMatch(combined, /Ver en español|Versión en español|Leer en español|Leer esta política en español/i);
-    assert.match(home, /aria-label="Switch to Spanish"/);
-    assert.match(home, />Spanish version<\/a>/);
+    assert.match(home, /<a class="language-link" href="\.\.\/" hreflang="es" aria-label="Switch to Spanish">ES<\/a>/);
+    assert.match(home, /<a href="\.\.\/" hreflang="es">Spanish<\/a>/);
+    assert.match(home, /href="\.\.\/" hreflang="es">Spanish version<\/a>/);
     assert.match(privacy, /aria-label="Read this policy in Spanish"/);
 });
 
@@ -252,7 +290,13 @@ test('las cuatro páginas usan la versión actual de CSS y JavaScript', async ()
     ]);
 
     for (const html of pages) {
-        assert.match(html, /site-v2\.css\?v=6/);
-        assert.match(html, /site-v2\.js\?v=7/);
+        const home = html.includes('class="home-2026"');
+        if (home) {
+            assert.ok(html.includes('home-2026.css?v=4"'));
+            assert.match(html, /<model-viewer [^>]*camera-controls [^>]*touch-action="pan-y"/);
+            assert.ok(html.includes('class="logo-loader"'));
+        }
+        assert.ok(html.includes(`site-v2.css?v=${home ? 8 : 6}"`));
+        assert.ok(html.includes(`site-v2.js?v=${home ? 9 : 7}"`));
     }
 });

@@ -14,6 +14,8 @@ body.home-2026 { background: var(--nt-paper); color: var(--nt-ink); font-family:
 .home-2026 .menu-glyph, .home-2026 .menu-glyph::before { background: var(--nt-ink); }
 .home-2026 .mobile-nav { background: var(--nt-ink); color: var(--nt-paper); border-color: var(--nt-orange); }
 .home-2026 .site-footer { background: var(--nt-ink); border-color: var(--nt-orange); }
+/* Leave the legal links above the floating WhatsApp button at the end of the page. */
+.home-2026 .site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .home-2026 .footer-brand p { color: var(--nt-paper); }
 .home-2026 .footer-nav>span, .home-2026 .footer-contact>span { color: var(--nt-orange); }
 .home-2026 .site-footer a:hover { color: var(--nt-orange); }
@@ -292,4 +294,201 @@ body.home-2026 { overflow-x: hidden; }
   .form-end { align-items: stretch; flex-direction: column; }
   .submit-button { width: 100%; }
   .nt-contact::after { right: -4rem; font-size: 5.5rem; }
+}
+
+/* Show the brand during the real download, including on connections without WebGL. */
+.story-hero .hero-object { filter: none; }
+.hero-object model-viewer {
+  pointer-events: auto; touch-action: pan-y; cursor: grab; opacity: 0;
+  transition: opacity .22s ease-out; --progress-bar-height: 0px;
+}
+.hero-object.model-ready model-viewer { opacity: 1; }
+.hero-object model-viewer:active { cursor: grabbing; }
+.hero-object model-viewer:focus-visible { outline: 2px solid var(--nt-orange); }
+.hero-object model-viewer::part(default-progress-bar) { display: none; }
+.hero-object.model-fallback:not(.model-ready) model-viewer { visibility: hidden; }
+.logo-loader {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  pointer-events: none; transition: opacity .2s ease-out;
+}
+.logo-loader img { grid-area: 1 / 1; width: 76%; height: auto; }
+.logo-loader img:first-child { filter: grayscale(1); }
+.logo-loader img + img { clip-path: inset(0 calc(100% - var(--loaded, 0%)) 0 0); transition: clip-path .18s linear; }
+.model-fallback .logo-loader img + img { clip-path: none; }
+.model-ready .logo-loader { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader, .logo-loader img + img, .hero-object model-viewer { transition: none; }
+  .logo-loader img + img { clip-path: none; }
+}
+
+.home-2026 .story-hero { height: auto; }
+.story-hero .nt-hero-layout > .hero-copy { transform: none; min-width: 0; padding: 0; }
+.story-hero .hero-copy h1 { max-width: none; margin-block: .9rem; line-height: 1; letter-spacing: -.055em; }
+.story-hero .hero-copy h1 span { display: block; }
+.story-hero .nt-hero-lead { margin-block: 1.2rem 1.5rem; font-size: clamp(1rem, 1.35vw, 1.28rem); }
+.story-hero .nt-hero-foot { margin-top: 1.5rem; padding-top: .85rem; font-size: .72rem; }
+.nt-section:nth-of-type(even) .nt-heading > div { transform: none; }
+.nt-section :is(h2, h3, strong, a) { overflow-wrap: anywhere; }
+.nt-section .nt-heading::before { left: 0; right: auto; top: 2.3rem; }
+.nt-hero-layout .hero-object { width: 95%; height: min(38vw, 60svh, 36rem); }
+.story-hero .hero-object::before { inset-inline: 19%; }
+
+@media (min-width: 901px) and (min-height: 540px) {
+  .home-2026 .story-hero { padding-block: calc(var(--header-height) + 2rem) 4rem; }
+  .story-hero .nt-hero-layout {
+    min-height: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 3vw;
+  }
+  .story-hero .hero-copy h1 { font-size: clamp(2.45rem, min(5.2vw, 9.5svh), 6.7rem); }
+  .story-hero .scroll-cue { bottom: 1.4rem; }
+  .nt-work .case-study { grid-template-columns: 3rem minmax(0,1fr) minmax(0,2fr); }
+  :is(#capacidades, #capabilities) .nt-heading .nt-intro { margin-top: .4rem; }
+  :is(#fricciones,#arquitectura,#frictions,#architecture) .nt-heading { padding-top: .35rem; }
+  .nt-work .case-study > a { grid-column: 2; justify-self: start; }
+  .nt-work .case-flow { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+  .nt-section .nt-heading { grid-template-columns: 1fr minmax(0,2.5fr); margin-bottom: 1.5rem; }
+  #capabilities { overflow: hidden; }
+  #capabilities .nt-wrap { width: 100%; max-width: none; }
+  #capabilities .nt-heading, #capabilities .nt-system-note {
+    width: min(100% - 2 * var(--gutter), 1440px); margin-inline: auto;
+  }
+  .desktop-motion #capabilities .nt-offers { display: flex; width: max-content; gap: 0; border: 0; background: transparent; }
+  .desktop-motion #capabilities .nt-offers article {
+    width: 100vw; display: flex; border-inline: 0; flex-direction: column; justify-content: space-between;
+  }
+  #capabilities .nt-offers article:nth-child(2) { background: var(--nt-ink); }
+  #capabilities .nt-offers article:nth-child(4) { background: #c9c0ae; color: var(--nt-ink); }
+  #capabilities .nt-offers article { border: 0; }
+  #capabilities .nt-offers article h3 { margin: 0; }
+  :is(#capacidades, #capabilities) .nt-offers article span { font-size: 1rem; margin: 0; }
+  #capabilities .nt-offers article p { margin: 0; font-size: clamp(1rem, 1.5vw, 1.35rem); }
+  .nt-section .nt-offers article:nth-child(3) { color: var(--nt-ink); }
+  .nt-section .nt-heading h2 { line-height: 1.05; letter-spacing: -.05em; }
+  :is(#fricciones, #arquitectura, #frictions, #architecture, #capacidades, #capabilities) .nt-heading { margin-bottom: clamp(.7rem, 1.8svh, 1.4rem); }
+  :is(#fricciones, #arquitectura, #frictions, #architecture, #capacidades, #capabilities) .nt-heading h2 { max-width: none; }
+  :is(#arquitectura, #architecture) .nt-architecture > div { min-width: 0; }
+  .nt-stack-grid { overflow-wrap: anywhere; }
+  :is(.nt-frictions, .nt-system, #capacidades, #capabilities) .nt-heading h2 {
+    font-size: clamp(1.8rem, min(3.4vw, 5svh), 4rem);
+  }
+  :is(.nt-frictions, .nt-system, #capacidades, #capabilities) .nt-intro {
+    margin-top: .65rem; font-size: 1rem; line-height: 1.45;
+  }
+  :is(#fricciones, #arquitectura, #frictions, #architecture) .nt-wrap { display: block; min-height: 0; }
+  :is(#fricciones, #frictions) .friction-map { height: clamp(23rem, 54svh, 39rem); min-height: 0; }
+  :is(#fricciones, #frictions) .map-node { width: min(13rem, 22vw); padding: .85rem; }
+  :is(#fricciones, #frictions) .map-node strong { font-size: 1.05rem; }
+  :is(#fricciones, #frictions) .map-node small { display: block; font-size: .82rem; }
+  :is(#fricciones, #frictions) .map-core { width: 11rem; height: 11rem; padding: 1.4rem; }
+  :is(#arquitectura, #architecture) .nt-architecture { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .desktop-motion #frictions .map-node { opacity: 0; transform: translateY(7rem) scale(.72); }
+  .desktop-motion #architecture .nt-architecture > div { opacity: .28; transform: translateY(2rem); }
+  #architecture .nt-architecture { position: relative; padding-block-start: 3rem; border: 0; }
+  #architecture .nt-architecture::after {
+    content: ''; position: absolute; inset: 1.2rem 0 auto; height: 2px;
+    background: linear-gradient(to right, var(--nt-orange) var(--architecture-progress,0%), var(--nt-line-light) 0);
+  }
+  :is(#arquitectura, #architecture) .nt-architecture > div { min-height: 0; padding: 1rem 1vw; }
+  :is(#arquitectura, #architecture) .nt-architecture h3 { font-size: clamp(1rem, 1.6vw, 1.75rem); }
+  :is(#capacidades, #capabilities) .nt-offers article {
+    flex: 0 0 100vw; margin: 0; align-items: center; height: auto;
+    padding: clamp(1.25rem, 4svh, 4rem) var(--gutter); gap: .85rem;
+  }
+  :is(#capacidades, #capabilities) .nt-offers article:nth-child(n) { min-height: max(18rem, 54svh); margin-top: 0; }
+  :is(#capacidades, #capabilities) .nt-offers article:nth-child(2) { color: var(--nt-paper); }
+  :is(#capacidades, #capabilities) .nt-offers article:nth-child(3) { background: var(--nt-orange); color: var(--nt-ink); }
+  :is(#capacidades, #capabilities) .nt-offers article:nth-child(3) span { color: inherit; }
+  .nt-system .nt-architecture > div { transition: background-color .25s ease; }
+  :is(#fricciones, #frictions) .nt-heading h2, :is(#capacidades, #capabilities) .nt-heading h2 { font-size: clamp(1.65rem, min(2.8vw, 4.3svh), 3.5rem); }
+  .story-hero .nt-hero-foot { gap: .7rem 1.4rem; }
+  .nt-work .case-heading, .nt-work .case-flow > div { min-width: 0; }
+  :is(#capacidades, #capabilities) .nt-offers article h3 { max-width: 18ch; letter-spacing: -.055em; text-align: center; font-size: clamp(2.5rem, min(7vw, 11svh), 8rem); line-height: 1; }
+  :is(#capacidades, #capabilities) .nt-offers article p { color: inherit; text-align: center; }
+  body:not(.desktop-motion) :is(#capacidades, #capabilities) .nt-offers { width: auto; flex-direction: column; }
+  body:not(.desktop-motion) :is(#capacidades, #capabilities) .nt-offers article { flex-basis: auto; }
+  .nt-stack-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nt-contact .nt-wrap { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .contact-form, .field-pair, .contact-form input, .contact-form textarea { min-width: 0; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .nt-work .case-flow { grid-template-columns: 1fr; }
+  .nt-method .method-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .nt-method .method-steps li:nth-child(n) { transform: none; }
+  .nt-contact .field-pair { grid-template-columns: 1fr; }
+  .nt-hero-layout .nt-actions { gap: .8rem; }
+  .nt-hero-layout .nt-button { padding-inline: .8rem; }
+  :is(#capacidades, #capabilities) .nt-heading h2 { font-size: clamp(1.45rem, 2.8vw, 2rem); max-width: none; }
+  .story-hero .nt-hero-foot { gap: .55rem .9rem; font-size: .65rem; }
+  .nt-method .method-steps li:nth-child(n) { min-height: auto; }
+  .nt-method .method-steps strong { margin-top: 1.5rem; }
+  .nt-work .case-study { grid-template-columns: 3rem minmax(0, .88fr) minmax(0, 1.45fr); }
+  .nt-section .nt-heading > p { font-size: .72rem; }
+  .nt-stack-grid > div { padding: 1rem; }
+}
+@media (min-width: 901px) and (min-height: 540px) and (max-height: 680px) {
+  .home-2026 .story-hero { padding-block: calc(var(--header-height) + 1rem) 2.5rem; }
+  .story-hero .scroll-cue { display: none; }
+  .story-hero .nt-hero-foot { margin-top: .95rem; }
+  .story-hero .nt-hero-lead { margin-block: 1rem; line-height: 1.45; }
+  :is(#fricciones, #frictions) .nt-heading h2, :is(#arquitectura, #architecture) .nt-heading h2, :is(#capacidades, #capabilities) .nt-heading h2 { font-size: 1.5rem; }
+  :is(#fricciones, #frictions) .nt-intro, :is(#arquitectura, #architecture) .nt-intro, :is(#capacidades, #capabilities) .nt-intro { font-size: .95rem; line-height: 1.35; }
+  :is(#capacidades, #capabilities) .nt-heading h2 { font-size: min(2.4vw, 1.5rem); text-wrap: initial; }
+  :is(#arquitectura, #architecture) .nt-architecture > div { padding-block: .65rem; }
+  :is(#arquitectura, #architecture) .nt-architecture h3 { margin-top: .65rem; }
+  :is(#arquitectura, #architecture) .nt-architecture p { font-size: .9rem; }
+  :is(#arquitectura, #architecture) .nt-heading { margin-bottom: .5rem; }
+  :is(#fricciones, #frictions) .friction-map { height: 20rem; }
+  :is(#fricciones, #frictions) .map-node { padding: .6rem; }
+  :is(#fricciones, #frictions) .map-core { width: 9rem; height: 9rem; }
+  :is(#fricciones, #frictions) .map-core strong { font-size: .98rem; }
+  :is(#capacidades, #capabilities) .nt-offers article:nth-child(n) { min-height: 48svh; }
+  :is(#arquitectura, #architecture) .nt-system-note { margin-top: .7rem; line-height: 1.45; }
+}
+@media (max-width: 900px), (max-height: 539px) {
+  .story-hero .nt-hero-layout { gap: 1.6rem; }
+  .story-hero .hero-copy .nt-actions { flex-wrap: wrap; }
+  .story-hero .nt-hero-layout .nt-hero-lead { max-width: 60ch; }
+  .story-hero .hero-copy h1 { font-size: clamp(2.15rem, 9vw, 4.6rem); }
+  .nt-hero .scroll-cue { display: none; }
+  :is(#capacidades, #capabilities) .nt-offers article h3 { font-size: clamp(1.8rem, 8.5vw, 4rem); line-height: 1; }
+  .story-hero .nt-hero-lead { margin-block: 1rem; line-height: 1.5; }
+  .story-hero .hero-object { width: min(78vw, 26rem); height: clamp(10rem, 25svh, 16rem); }
+  .story-hero .nt-hero-layout > .hero-copy { width: 100%; }
+  .nt-system .nt-architecture { grid-template-columns: 1fr; }
+  .nt-section .nt-offers article:nth-child(n) { margin-top: 0; }
+  :is(#capacidades, #capabilities) .nt-offers article { min-width: 0; }
+  .nt-system .nt-architecture > div { transition: background-color .25s; }
+  .nt-section .nt-offers { grid-template-columns: minmax(0,1fr); }
+  .nt-section .nt-heading::before { display: none; }
+  .nt-offers { overflow: clip; }
+  .nt-section .nt-heading h2 { line-height: 1.08; font-size: clamp(2rem, 8.2vw, 4rem); }
+  .nt-section .nt-intro { margin-top: 1rem; line-height: 1.55; }
+  .nt-stack-grid p { overflow-wrap: anywhere; }
+  .story-hero .nt-hero-layout .hero-object { margin-inline: auto; }
+  .nt-system .nt-architecture > div { border-right: 0; }
+}
+@media (max-width: 600px) {
+  .story-hero .nt-hero-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+  .story-hero .hero-copy { display: contents; }
+  .home-2026 .story-hero { padding-top: calc(var(--header-height) + 1.15rem); }
+  .story-hero .hero-copy h1 { font-size: clamp(2rem, 10.45vw, 3.85rem); margin: 0; }
+  .story-hero .hero-copy .nt-mono { font-size: .7rem; }
+  .story-hero .hero-copy .nt-hero-lead { overflow-wrap: anywhere; }
+  .story-hero .nt-hero-layout .hero-object { width: min(70vw, 18rem); }
+  .story-hero .hero-copy .nt-hero-lead { font-size: 1rem; }
+  .story-hero .nt-hero-foot { margin-top: .7rem; padding-right: 4rem; font-size: .65rem; }
+  .story-hero .hero-copy > p { margin-block: .25rem; }
+  .story-hero .hero-object { grid-row: 3; height: clamp(8.5rem, 21svh, 13rem); }
+  .story-hero .logo-loader img { width: 66%; }
+  .story-hero .hero-object::before { inset: 7% 20%; }
+  .home-2026 .whatsapp-float { width: 3.4rem; min-width: 0; height: 3.4rem; min-height: 0; padding: 0; justify-content: center; }
+  .home-2026 .whatsapp-float-text { display: none; }
+  .story-hero .nt-actions { gap: .5rem; }
+  .story-hero .nt-actions .nt-link { width: fit-content; min-height: 44px; align-self: center; }
+}
+@media (max-width: 360px), (max-width: 600px) and (max-height: 740px) {
+  .story-hero .hero-copy h1 { font-size: 10vw; }
+  .story-hero .hero-copy .nt-hero-lead { font-size: .96rem; line-height: 1.42; }
+  .story-hero .nt-actions .nt-button { width: calc(100% - 4.25rem); min-height: 3.2rem; padding: .6rem; text-align: center; font-size: .94rem; }
+  .story-hero .nt-actions .nt-link { align-self: start; }
+  .story-hero .hero-object { max-height: 8.5rem; }
 }
